@@ -1,0 +1,42 @@
+{
+  "name": "shiftload",
+  "private": true,
+  "description": "Task runner for the ShiftLoad Docker containers (no dependencies, run with npm run <task>)",
+  "scripts": {
+    "build": "docker compose build",
+    "build:api": "docker compose build api",
+    "build:no-cache": "docker compose build --no-cache",
+
+    "up": "docker compose up -d --build",
+    "up:fg": "docker compose up --build",
+    "up:db": "docker compose up -d db",
+    "up:api": "docker compose up -d --build api",
+
+    "start": "docker compose start",
+    "start:db": "docker compose start db",
+    "start:api": "docker compose start api",
+
+    "stop": "docker compose stop",
+    "stop:db": "docker compose stop db",
+    "stop:api": "docker compose stop api",
+
+    "restart": "docker compose restart",
+    "restart:db": "docker compose restart db",
+    "restart:api": "docker compose restart api",
+
+    "down": "docker compose down",
+    "down:volumes": "docker compose down -v",
+
+    "ps": "docker compose ps",
+    "logs": "docker compose logs -f --tail=100",
+    "logs:db": "docker compose logs -f --tail=100 db",
+    "logs:api": "docker compose logs -f --tail=100 api",
+
+    "config": "docker compose config -q",
+    "migrate": "docker compose run --rm api alembic upgrade head",
+    "migrate:down": "docker compose run --rm api alembic downgrade -1",
+    "migrate:check": "docker compose run --rm api alembic check",
+    "shell:api": "docker compose exec api sh",
+    "psql": "docker compose exec db psql -U shiftload -d shiftload"
+  }
+}

@@ -49,4 +49,7 @@ backend/media/
 # Agent workspace & local coordination artifacts
 .agents/
 PROJECT.md
+Agents.md
 
+.vscode
+.ruff_cache

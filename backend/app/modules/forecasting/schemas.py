@@ -44,6 +44,13 @@ class ForecastCreate(BaseModel):
         return self
 
 
+class ForecastGenerate(BaseModel):
+    """Build a forecast from the telemetry history of the site's nodes."""
+
+    site_id: uuid.UUID
+    history_days: int = Field(default=7, ge=1, le=30, description="Telemetry window to average")
+
+
 class ForecastHourRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

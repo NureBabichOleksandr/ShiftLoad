@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 
 from app.core.schemas import PageParams
 from app.core.security import generate_node_key, hash_node_key
+from app.modules.audit.enums import AuditAction
+from app.modules.audit.service import AuditService
 from app.modules.device.repository import DeviceRepository
 from app.modules.node.enums import NodeStatus
 from app.modules.node.exceptions import (
@@ -35,7 +37,9 @@ class NodeService:
         node_repo: NodeRepository,
         device_repo: DeviceRepository,
         site_service: SiteService,
+        audit_service: AuditService,
     ) -> None:
+        self.audit_service = audit_service
         self.node_repo = node_repo
         self.device_repo = device_repo
         self.site_service = site_service
@@ -80,11 +84,38 @@ class NodeService:
         return await self.node_repo.update(node, **changes)
 
     async def rotate_key(self, user_id: uuid.UUID, node_id: uuid.UUID) -> tuple[Node, str]:
-        """A new key; the old one stops working immediately (R-8)."""
+        """A new key; the old one stops working immediately."""
         node = await self.get(user_id, node_id)
         api_key = await generate_node_key()
         node = await self.node_repo.update(node, api_key_hash=await hash_node_key(api_key))
+        await self.audit_service.record(
+            AuditAction.NODE_KEY_ROTATED,
+            actor_user_id=user_id,
+            entity_type="node",
+            entity_id=node.node_id,
+        )
         return node, api_key
+
+    async def list_all(
+        self, *, status: NodeStatus | None, params: PageParams
+    ) -> tuple[Sequence[Node], int]:
+        return await self.node_repo.list_all(
+            status=status, offset=params.offset, limit=params.limit
+        )
+
+    async def revoke(self, admin_id: uuid.UUID, node_id: uuid.UUID) -> Node:
+        """Administrator decommissions a node: its key stops working at once."""
+        node = await self.node_repo.get_by_id(node_id)
+        if node is None:
+            raise NodeNotFoundError()
+        node = await self.node_repo.update(node, status=NodeStatus.DECOMMISSIONED)
+        await self.audit_service.record(
+            AuditAction.NODE_KEY_REVOKED,
+            actor_user_id=admin_id,
+            entity_type="node",
+            entity_id=node.node_id,
+        )
+        return node
 
     async def delete(self, user_id: uuid.UUID, node_id: uuid.UUID) -> None:
         node = await self.get(user_id, node_id, owner=True)

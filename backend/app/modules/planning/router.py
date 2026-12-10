@@ -7,7 +7,14 @@ from app.core.pagination import PageDep
 from app.core.schemas import Page, build_page
 from app.modules.node.dependencies import CurrentNode
 from app.modules.planning.dependencies import get_planning_service
-from app.modules.planning.schemas import NodeSchedule, PlanCreate, PlanDetail, PlanRead
+from app.modules.planning.schemas import (
+    NodeSchedule,
+    PlanComparison,
+    PlanCreate,
+    PlanDetail,
+    PlanGenerate,
+    PlanRead,
+)
 from app.modules.planning.service import PlanningService
 from app.modules.user.dependencies import CurrentUser
 
@@ -25,6 +32,27 @@ Service = Annotated[PlanningService, Depends(get_planning_service)]
 )
 async def create_plan(data: PlanCreate, user: CurrentUser, service: Service) -> PlanDetail:
     return PlanDetail.model_validate(await service.create(user.user_id, data))
+
+
+@router.post(
+    "/generate",
+    response_model=PlanDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Build a plan with the rule controller (owner); auto-accepted if the site allows it",
+)
+async def generate_plan(data: PlanGenerate, user: CurrentUser, service: Service) -> PlanDetail:
+    return PlanDetail.model_validate(await service.generate(user.user_id, data))
+
+
+@router.get(
+    "/compare",
+    response_model=PlanComparison,
+    summary="Compare all strategies on a forecast against the baseline (nothing is stored)",
+)
+async def compare_plans(
+    forecast_id: Annotated[uuid.UUID, Query()], user: CurrentUser, service: Service
+) -> PlanComparison:
+    return await service.compare(user.user_id, forecast_id)
 
 
 @router.get("", response_model=Page[PlanRead], summary="List plans of a forecast")

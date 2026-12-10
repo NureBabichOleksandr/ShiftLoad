@@ -3,11 +3,12 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.repositories import BaseRepository
+from app.modules.node.models import Node
 from app.modules.telemetry.models import Measurement
 
 
@@ -47,3 +48,33 @@ class MeasurementRepository(BaseRepository[Measurement]):
             .order_by(Measurement.measured_at.desc())
         )
         return await self.paginate(stmt, offset=offset, limit=limit)
+
+    async def hourly_profile(
+        self, site_id: uuid.UUID, *, since: datetime, tz: str
+    ) -> dict[int, tuple[float, float | None]]:
+        """Average power (W) and illuminance (lux) per local hour of day over all nodes of a site.
+
+        Power is voltage * current averaged per node and hour, then summed over the nodes.
+        """
+        local_hour = func.extract("hour", func.timezone(tz, Measurement.measured_at))
+        per_node = (
+            select(
+                Measurement.node_id,
+                local_hour.label("hour"),
+                func.avg(Measurement.voltage_v * Measurement.current_a).label("power_w"),
+                func.avg(Measurement.illuminance_lux).label("lux"),
+            )
+            .join(Node, Node.node_id == Measurement.node_id)
+            .where(Node.site_id == site_id, Measurement.measured_at >= since)
+            .group_by(Measurement.node_id, local_hour)
+            .subquery()
+        )
+        result = await self.session.execute(
+            select(
+                per_node.c.hour, func.sum(per_node.c.power_w), func.avg(per_node.c.lux)
+            ).group_by(per_node.c.hour)
+        )
+        return {
+            int(hour): (float(power or 0), None if lux is None else float(lux))
+            for hour, power, lux in result.all()
+        }

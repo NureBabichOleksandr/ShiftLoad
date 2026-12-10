@@ -4,6 +4,7 @@ Without importing a model, Alembic autogenerate does not see its table and a For
 to a table of another module cannot be resolved. A new module is added here.
 """
 
+from app.modules.audit.models import AuditLog
 from app.modules.device.models import Device
 from app.modules.explanation.models import Explanation
 from app.modules.forecasting.models import Forecast, ForecastHour
@@ -17,6 +18,7 @@ from app.modules.telemetry.models import Measurement
 from app.modules.user.models import User
 
 __all__ = [
+    "AuditLog",
     "Device",
     "Explanation",
     "Forecast",

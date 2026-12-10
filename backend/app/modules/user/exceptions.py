@@ -1,4 +1,10 @@
-from app.core.exceptions import BadRequestException, ConflictException, UnauthorizedException
+from app.core.exceptions import (
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    NotFoundException,
+    UnauthorizedException,
+)
 
 
 class EmailAlreadyRegisteredError(ConflictException):
@@ -19,3 +25,19 @@ class SoleSiteOwnerError(ConflictException):
 
 class WrongCurrentPasswordError(BadRequestException):
     default_detail = "Current password is incorrect"
+
+
+class UserBlockedError(ForbiddenException):
+    default_detail = "Account is blocked"
+
+
+class AdminRequiredError(ForbiddenException):
+    default_detail = "Administrator role is required"
+
+
+class UserNotFoundError(NotFoundException):
+    default_detail = "User not found"
+
+
+class SelfModificationError(BadRequestException):
+    default_detail = "Administrators cannot block or demote themselves"

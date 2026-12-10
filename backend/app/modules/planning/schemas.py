@@ -26,8 +26,8 @@ class PlanSlotIn(BaseModel):
 
 
 class PlanCreate(BaseModel):
-    """A 24-hour plan. The automatic rule controller is a later stage; for now the plan
-    is sent through the API together with a KPI snapshot."""
+    """A 24-hour plan sent through the API together with a KPI snapshot.
+    POST /plans/generate builds the same structure with the rule controller."""
 
     forecast_id: uuid.UUID
     strategy: PlanStrategy
@@ -93,3 +93,28 @@ class NodeSchedule(BaseModel):
     plan_id: uuid.UUID | None = Field(description="Accepted plan; null if there is none yet")
     accepted_at: datetime | None
     devices: list[DeviceSchedule]
+
+
+class PlanGenerate(BaseModel):
+    """Ask the rule controller to build a plan for a forecast."""
+
+    forecast_id: uuid.UUID
+    strategy: PlanStrategy | None = Field(
+        default=None, description="Omit to use the strategy configured for the site"
+    )
+
+
+class StrategyResult(BaseModel):
+    strategy: PlanStrategy
+    self_consumption_wh: Decimal
+    grid_import_wh: Decimal
+    cost: Decimal
+    grid_import_saved_wh: Decimal = Field(description="Against the baseline (no planning)")
+    cost_saved: Decimal = Field(description="Against the baseline (no planning)")
+
+
+class PlanComparison(BaseModel):
+    """What each strategy would give on one forecast; nothing is stored."""
+
+    forecast_id: uuid.UUID
+    results: list[StrategyResult]

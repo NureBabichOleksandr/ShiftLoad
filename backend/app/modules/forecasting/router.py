@@ -6,7 +6,12 @@ from fastapi import APIRouter, Depends, Query, status
 from app.core.pagination import PageDep
 from app.core.schemas import Page, build_page
 from app.modules.forecasting.dependencies import get_forecasting_service
-from app.modules.forecasting.schemas import ForecastCreate, ForecastDetail, ForecastRead
+from app.modules.forecasting.schemas import (
+    ForecastCreate,
+    ForecastDetail,
+    ForecastGenerate,
+    ForecastRead,
+)
 from app.modules.forecasting.service import ForecastingService
 from app.modules.user.dependencies import CurrentUser
 
@@ -36,6 +41,18 @@ async def list_forecasts(
 ) -> Page[ForecastRead]:
     items, total = await service.list_for_site(user.user_id, site_id, params)
     return await build_page(ForecastRead, items, total, params)
+
+
+@router.post(
+    "/generate",
+    response_model=ForecastDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Build a 24 h forecast from the telemetry history of the site (owner)",
+)
+async def generate_forecast(
+    data: ForecastGenerate, user: CurrentUser, service: Service
+) -> ForecastDetail:
+    return ForecastDetail.model_validate(await service.generate(user.user_id, data))
 
 
 @router.get(

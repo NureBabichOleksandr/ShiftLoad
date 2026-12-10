@@ -6,9 +6,10 @@ from fastapi import APIRouter, Depends, Query, status
 from app.core.pagination import PageDep
 from app.core.schemas import Page, build_page
 from app.modules.node.dependencies import CurrentNode, get_node_service
+from app.modules.node.enums import NodeStatus
 from app.modules.node.schemas import NodeCreate, NodeCredentials, NodeRead, NodeUpdate
 from app.modules.node.service import NodeService
-from app.modules.user.dependencies import CurrentUser
+from app.modules.user.dependencies import CurrentAdmin, CurrentUser
 
 router = APIRouter(prefix="/nodes", tags=["nodes"])
 
@@ -44,6 +45,26 @@ async def list_nodes(
 )
 async def get_self(node: CurrentNode) -> NodeRead:
     return NodeRead.model_validate(node)
+
+
+@router.get("/all", response_model=Page[NodeRead], summary="List all nodes of the platform (admin)")
+async def list_all_nodes(
+    admin: CurrentAdmin,
+    service: Service,
+    params: PageDep,
+    status: Annotated[NodeStatus | None, Query()] = None,
+) -> Page[NodeRead]:
+    items, total = await service.list_all(status=status, params=params)
+    return await build_page(NodeRead, items, total, params)
+
+
+@router.post(
+    "/{node_id}/revoke",
+    response_model=NodeRead,
+    summary="Decommission a node; its key stops working (admin)",
+)
+async def revoke_node(node_id: uuid.UUID, admin: CurrentAdmin, service: Service) -> NodeRead:
+    return NodeRead.model_validate(await service.revoke(admin.user_id, node_id))
 
 
 @router.get("/{node_id}", response_model=NodeRead, summary="Get a node")

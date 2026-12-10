@@ -9,7 +9,7 @@ from app.modules.notification.repository import NotificationRepository
 
 
 class NotificationService:
-    """User notifications (MF-9). Created by other modules through notify()."""
+    """User notifications. Created by other modules through notify()."""
 
     def __init__(self, notification_repo: NotificationRepository) -> None:
         self.notification_repo = notification_repo

@@ -20,6 +20,10 @@ class DeviceRepository(BaseRepository[Device]):
         )
         return await self.paginate(stmt, offset=offset, limit=limit)
 
+    async def list_all_for_site(self, site_id: uuid.UUID) -> Sequence[Device]:
+        result = await self.session.execute(select(Device).where(Device.site_id == site_id))
+        return result.scalars().all()
+
     async def get_by_channel(self, node_id: uuid.UUID, channel_no: int) -> Device | None:
         return await self.session.scalar(
             select(Device).where(Device.node_id == node_id, Device.channel_no == channel_no)

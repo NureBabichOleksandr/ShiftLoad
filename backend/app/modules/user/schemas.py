@@ -3,6 +3,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.modules.user.enums import UserRole
+
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -30,10 +32,16 @@ class TokenResponse(BaseModel):
     expires_in: int = Field(description="Token lifetime, seconds")
 
 
+class RoleUpdate(BaseModel):
+    role: UserRole
+
+
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     user_id: uuid.UUID
     email: str
     name: str
+    role: UserRole
+    is_active: bool
     created_at: datetime

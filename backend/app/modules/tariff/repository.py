@@ -18,6 +18,12 @@ class TariffRepository(BaseRepository[Tariff]):
         stmt = select(Tariff).where(Tariff.site_id == site_id).order_by(Tariff.start_time)
         return await self.paginate(stmt, offset=offset, limit=limit)
 
+    async def list_all_for_site(self, site_id: uuid.UUID) -> Sequence[Tariff]:
+        result = await self.session.execute(
+            select(Tariff).where(Tariff.site_id == site_id).order_by(Tariff.start_time)
+        )
+        return result.scalars().all()
+
     async def lock_all_for_site(self, site_id: uuid.UUID) -> Sequence[Tariff]:
         result = await self.session.execute(
             select(Tariff)

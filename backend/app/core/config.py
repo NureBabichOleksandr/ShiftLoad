@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     # signs JWTs and HMAC hashes of node API keys; set via .env in production (>= 32 chars)
     SECRET_KEY: str = "dev-only-insecure-secret-key-change-me-0123456789"
     ACCESS_TOKEN_TTL_MINUTES: int = 15
+    ADMIN_EMAIL: str | None = None
+    ANTHROPIC_API_KEY: str | None = None
+    CLAUDE_MODEL: str = "claude-haiku-5-5"
+    CLAUDE_MAX_TOKENS: int = 400
+    CLAUDE_TIMEOUT_SECONDS: float = 20.0
 
 
 @lru_cache

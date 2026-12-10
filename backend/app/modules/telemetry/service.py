@@ -16,7 +16,7 @@ MAX_QUERY_RANGE = timedelta(days=31)
 
 
 class TelemetryService:
-    """Intake of measurements from nodes (MF-1, MF-3) and reading of the archive (MF-5)."""
+    """Intake of measurements from nodes and reading of the archive."""
 
     def __init__(self, measurement_repo: MeasurementRepository, node_service: NodeService) -> None:
         self.measurement_repo = measurement_repo

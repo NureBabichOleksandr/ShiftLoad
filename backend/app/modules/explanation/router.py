@@ -4,7 +4,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from app.modules.explanation.dependencies import get_explanation_service
-from app.modules.explanation.schemas import ExplanationCreate, ExplanationRead
+from app.modules.explanation.schemas import (
+    ExplanationCreate,
+    ExplanationGenerate,
+    ExplanationRead,
+)
 from app.modules.explanation.service import ExplanationService
 from app.modules.user.dependencies import CurrentUser
 
@@ -23,6 +27,19 @@ async def create_explanation(
     data: ExplanationCreate, user: CurrentUser, service: Service
 ) -> ExplanationRead:
     return ExplanationRead.model_validate(await service.create(user.user_id, data))
+
+
+@router.post(
+    "/generate",
+    response_model=ExplanationRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Explain a plan with the LLM, or a template if it is unavailable (owner)",
+)
+async def generate_explanation(
+    data: ExplanationGenerate, user: CurrentUser, service: Service
+) -> ExplanationRead:
+    item = await service.generate(user.user_id, data.plan_id, data.language)
+    return ExplanationRead.model_validate(item)
 
 
 @router.get(

@@ -30,7 +30,7 @@ async def zones_overlap(a: tuple[time, time], b: tuple[time, time]) -> bool:
 
 
 class TariffService:
-    """Tariff zones of a site (LE-9). Only the owner changes them; all members read them."""
+    """Tariff zones of a site. Only the owner changes them; all members read them."""
 
     def __init__(self, tariff_repo: TariffRepository, site_service: SiteService) -> None:
         self.tariff_repo = tariff_repo

@@ -26,6 +26,10 @@ services:
       # inside the compose network the DB is reachable by service name, not localhost
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-shiftload}:${POSTGRES_PASSWORD:-shiftload}@db:5432/${POSTGRES_DB:-shiftload}
       SECRET_KEY: ${SECRET_KEY:-dev-only-insecure-secret-key-change-me-0123456789}
+      # the user who registers with this email becomes the administrator
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-haiku-5-5}
     ports:
       - "${API_PORT:-8000}:8000"
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"

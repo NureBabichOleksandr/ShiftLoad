@@ -12,6 +12,7 @@ from app.modules.site.router import router as site_router
 from app.modules.storage.router import router as storage_router
 from app.modules.tariff.router import router as tariff_router
 from app.modules.telemetry.router import router as telemetry_router
+from app.modules.user.router import audit_router
 from app.modules.user.router import router as users_router
 
 api_router = APIRouter(prefix="/api/v1")
@@ -20,6 +21,7 @@ api_router = APIRouter(prefix="/api/v1")
 for module_router in (
     health_router,
     users_router,
+    audit_router,
     site_router,
     tariff_router,
     storage_router,

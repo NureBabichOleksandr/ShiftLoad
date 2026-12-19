@@ -80,6 +80,9 @@ class ScheduleSlot(BaseModel):
 class DeviceSchedule(BaseModel):
     device_id: uuid.UUID
     channel_no: int
+    declared_power_w: Decimal = Field(
+        description="Declared power of the load; the node uses it to verify switching"
+    )
     safe_state: SafeState = Field(
         description="State to fall back to when the schedule is unavailable"
     )

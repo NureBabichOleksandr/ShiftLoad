@@ -203,6 +203,7 @@ class PlanningService:
                 DeviceSchedule(
                     device_id=d.device_id,
                     channel_no=d.channel_no,
+                    declared_power_w=d.declared_power_w,
                     safe_state=d.safe_state,
                     slots=by_device[d.device_id],
                 )

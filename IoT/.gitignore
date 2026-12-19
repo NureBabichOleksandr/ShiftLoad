@@ -1,0 +1,4 @@
+.pio/
+.vscode/
+# local Wi-Fi / server / device key overrides
+include/local_config.h

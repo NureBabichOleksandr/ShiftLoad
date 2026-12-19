@@ -1,0 +1,6 @@
+# Wokwi for VS Code. The bundled IoT gateway connects the simulated Wi-Fi to the host:
+# the backend running on this machine is reachable as http://host.wokwi.internal:8000
+[wokwi]
+version = 1
+firmware = '.pio/build/esp32dev/firmware.merged.bin'
+elf = '.pio/build/esp32dev/firmware.elf'

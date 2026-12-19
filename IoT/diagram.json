@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "author": "ShiftLoad",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-led", "id": "led0", "top": -90, "left": 220, "attrs": { "color": "red", "label": "CH0" } },
+    { "type": "wokwi-led", "id": "led1", "top": -90, "left": 280, "attrs": { "color": "yellow", "label": "CH1" } },
+    { "type": "wokwi-led", "id": "led2", "top": -90, "left": 340, "attrs": { "color": "green", "label": "CH2" } },
+    { "type": "wokwi-led", "id": "led3", "top": -90, "left": 400, "attrs": { "color": "blue", "label": "CH3" } },
+    { "type": "wokwi-resistor", "id": "r0", "top": 10, "left": 200, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 10, "left": 260, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 10, "left": 320, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r3", "top": 10, "left": 380, "rotate": 90, "attrs": { "value": "220" } },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr",
+      "top": 150,
+      "left": 220,
+      "attrs": { "lux": "20000" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot", "top": 230, "left": -170, "attrs": { "value": "796" } },
+    { "type": "wokwi-pushbutton", "id": "btnFault", "top": 120, "left": -190, "attrs": { "color": "red", "label": "FAULT CH0" } },
+    { "type": "wokwi-text", "id": "txtLoads", "top": -130, "left": 220, "attrs": { "text": "Appliance relays (channels 0-3)" } },
+    { "type": "wokwi-text", "id": "txtLdr", "top": 120, "left": 220, "attrs": { "text": "Light = simulated generation" } },
+    { "type": "wokwi-text", "id": "txtPot", "top": 330, "left": -190, "attrs": { "text": "Grid supply 160-250 V" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:25", "r0:1", "red", [] ],
+    [ "r0:2", "led0:A", "red", [] ],
+    [ "led0:C", "esp:GND.2", "black", [] ],
+    [ "esp:26", "r1:1", "orange", [] ],
+    [ "r1:2", "led1:A", "orange", [] ],
+    [ "led1:C", "esp:GND.2", "black", [] ],
+    [ "esp:27", "r2:1", "green", [] ],
+    [ "r2:2", "led2:A", "green", [] ],
+    [ "led2:C", "esp:GND.2", "black", [] ],
+    [ "esp:14", "r3:1", "blue", [] ],
+    [ "r3:2", "led3:A", "blue", [] ],
+    [ "led3:C", "esp:GND.2", "black", [] ],
+    [ "ldr:VCC", "esp:3V3", "red", [] ],
+    [ "ldr:GND", "esp:GND.1", "black", [] ],
+    [ "ldr:AO", "esp:34", "purple", [] ],
+    [ "pot:VCC", "esp:3V3", "red", [] ],
+    [ "pot:GND", "esp:GND.1", "black", [] ],
+    [ "pot:SIG", "esp:35", "violet", [] ],
+    [ "btnFault:1.l", "esp:32", "gray", [] ],
+    [ "btnFault:2.l", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

@@ -9,7 +9,47 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.repositories import BaseRepository
 from app.modules.node.models import Node
-from app.modules.telemetry.models import Measurement
+from app.modules.telemetry.models import ChannelMeasurement, Measurement
+
+
+class ChannelMeasurementRepository(BaseRepository[ChannelMeasurement]):
+    def __init__(self, session: AsyncSession) -> None:
+        super().__init__(ChannelMeasurement, session)
+
+    async def insert_ignore_duplicates(
+        self, node_id: uuid.UUID, rows: Sequence[dict[str, Any]]
+    ) -> int:
+        """INSERT ... ON CONFLICT DO NOTHING, so a resent batch is stored once."""
+        if not rows:
+            return 0
+        stmt = (
+            insert(ChannelMeasurement)
+            .values([{**row, "node_id": node_id} for row in rows])
+            .on_conflict_do_nothing(index_elements=["node_id", "measured_at", "channel_no"])
+            .returning(ChannelMeasurement.measured_at)
+        )
+        result = await self.session.execute(stmt)
+        return len(result.all())
+
+    async def list_for_node(
+        self,
+        node_id: uuid.UUID,
+        *,
+        start: datetime,
+        end: datetime,
+        channel_no: int | None,
+        offset: int,
+        limit: int,
+    ) -> tuple[Sequence[ChannelMeasurement], int]:
+        stmt = select(ChannelMeasurement).where(
+            ChannelMeasurement.node_id == node_id,
+            ChannelMeasurement.measured_at >= start,
+            ChannelMeasurement.measured_at < end,
+        )
+        if channel_no is not None:
+            stmt = stmt.where(ChannelMeasurement.channel_no == channel_no)
+        stmt = stmt.order_by(ChannelMeasurement.measured_at.desc(), ChannelMeasurement.channel_no)
+        return await self.paginate(stmt, offset=offset, limit=limit)
 
 
 class MeasurementRepository(BaseRepository[Measurement]):

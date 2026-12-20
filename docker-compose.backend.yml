@@ -1,0 +1,18 @@
+# Backend only: the database is external (Azure Database for PostgreSQL with TimescaleDB).
+# DATABASE_URL, SECRET_KEY, ADMIN_EMAIL, ... are read from .env (see .env.example).
+#
+#   docker compose -f docker-compose.backend.yml up --build
+name: shiftload-backend
+
+services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # the in-container port is fixed; only the published host port is configurable
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set in .env}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"

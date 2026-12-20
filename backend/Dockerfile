@@ -21,5 +21,6 @@ USER appuser
 
 EXPOSE 8000
 
-# Migrations are applied by docker-compose (command) so the image stays generic
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Apply pending migrations on every start, then run the API. exec makes uvicorn PID 1 so it
+# receives SIGTERM from the platform. The compose files set the same command explicitly.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
